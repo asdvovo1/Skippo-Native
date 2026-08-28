@@ -73,6 +73,13 @@ class Engine(val S: Store) {
 		const val GRAV = 1.0f
 		const val JUMP_V = -18f
 		const val WORLD_SPAN = 15
+
+		/** Travel, in css px, that advances the runner sprite by one frame. */
+		const val STRIDE = 9f
+		/** Ceiling on sprite frames per game frame, so the legs never blur out. */
+		const val CADENCE = 0.4f
+		/** How fast the menu scene walks the runner past the camera. */
+		const val MENU_DRIFT = 2.8f
 		val POWTYPES = arrayOf("magnet", "shield", "slow")
 		val SPARK = arrayOf(Color(0xFFFFD54A), Color(0xFFFF9D3C), Color(0xFFFFF2C0))
 		val dv = mapOf(
@@ -101,6 +108,13 @@ class Engine(val S: Store) {
 	var powT = 400f + Random.nextFloat() * 300f
 	var shake = 0f
 	var best = 0
+
+	/**
+	 * Phase of the runner's step cycle. Driven by distance travelled so the feet
+	 * stay planted on the pitch, rate limited so the legs read as real steps, and
+	 * frozen while airborne so a jump holds one clean pose.
+	 */
+	var runCyc = 0f
 
 	var curGrav = GRAV
 	var curJump = JUMP_V
@@ -238,6 +252,7 @@ class Engine(val S: Store) {
 		glowTrail.clear(); amb.clear()
 		spwnT = 30f
 		powT = 400f + Random.nextFloat() * 300f
+		runCyc = 0f
 		applyWorldPhysics()
 		resetPlayer()
 		if (S.perk("headstart")) st.shieldT = 480f * (if (S.perk("shieldpro")) 1.5f else 1f)
@@ -248,7 +263,9 @@ class Engine(val S: Store) {
 		if (!p.g) return
 		p.vy = curJump
 		p.g = false
-		p.sq = 0.72f
+		// A person stretches up off the take-off foot. The old cube squashed flat
+		// here, which made the hop look like a stumble.
+		p.sq = 1.16f
 		S.jumps++
 		onJump?.invoke()
 		onBuzz?.invoke(10)
@@ -440,14 +457,20 @@ class Engine(val S: Store) {
 			p.y += p.vy * f
 			val flr = H - gh() - p.r
 			if (p.y >= flr) {
-				if (!p.g) { p.sq = 1.45f; landFx(p.vy) }
+				// impact bends the knees instead of stretching the runner tall
+				if (!p.g) { p.sq = 0.78f; landFx(p.vy) }
 				p.y = flr; p.vy = 0f; p.g = true
 			}
 			p.sq += (1f - p.sq) * min(1f, 0.15f * f)
-			if (p.g) {
-				p.rot *= max(0f, 1f - 0.32f * f)
-				if (abs(p.rot) < 0.012f) p.rot = 0f
-			} else p.rot += 0.18f * f
+			// A footballer is not the old cube: the jump goes straight up and comes
+			// straight back down. Any lean is always pulled back to zero, so nothing
+			// tips forward onto its face in mid-air.
+			p.rot *= max(0f, 1f - 0.4f * f)
+			if (abs(p.rot) < 0.012f) p.rot = 0f
+
+			// Step cycle: paced by real travel, capped so the legs stay readable at
+			// speed, and held still while airborne.
+			if (p.g) runCyc += min(spd * f / STRIDE, CADENCE * f)
 
 			if (glowColor() != null) glowTrail.add(GlowPt(p.x, p.y, 1f, st.t))
 			for (gt in glowTrail) { gt.x -= spd * f; gt.life -= 0.045f * f }
@@ -541,13 +564,16 @@ class Engine(val S: Store) {
 		pts = ArrayList(pts.filter { it.l > 0f })
 
 		if (st.mode != "play") {
-			st.dist += 1.15f * f
+			// The menu scene actually travels: the runner walks the pitch past the
+			// camera instead of marching on the spot behind the panels.
+			st.dist += MENU_DRIFT * f
+			runCyc += min(MENU_DRIFT * f / STRIDE, CADENCE * f)
 			updAmbient(f, 4f)
 			// The scenery still scrolls outside a run, so anything left in the world
 			// has to travel with it at the same rate instead of hanging in place on
 			// top of the cube. Only the menu drifts; a paused run stays put.
 			if (st.mode == "start") {
-				val drift = 1.15f * f
+				val drift = MENU_DRIFT * f
 				for (o in obs) o.x -= drift
 				for (c in cns) c.x -= drift
 				for (pw in pows) pw.x -= drift

@@ -263,23 +263,31 @@ class Renderer(val e: Engine, val S: Store) {
 		drawPath(pth, col)
 	}
 
+	private fun DrawScope.turf(x: Float, gy: Float, idx: Int, col: Color) {
+		val h = 12f + hsh(idx.toFloat()) * 13f
+		for (k in 0 until 3) {
+			val bx = x + (k - 1) * 7f
+			drawLine(col, Offset(bx, gy), Offset(bx + (k - 1) * 5f, gy - h), 3.5f, StrokeCap.Round)
+		}
+	}
+
 	private fun DrawScope.drawFar() {
 		val th = e.activeWorld(); val b = e.bioKey(); val gy = H - e.gh() + 10f
 		when (b) {
-			"stadium" -> stands(st.dist * 0.07f, gy, th)
-			"city" -> skyline(st.dist * 0.07f, gy, min(230f, H * 0.32f), shade(th.bot!!, -0.44f), Color(0x73FFE8A4))
-			"dunes" -> hillBand(st.dist * 0.06f, gy, min(130f, H * 0.18f), 0.005f, shade(th.bot!!, -0.12f), 0f)
-			"space" -> sceneryRow(st.dist * 0.06f, 240f, gy) { x, y, i ->
+			"stadium" -> stands(st.dist * 0.16f, gy, th)
+			"city" -> skyline(st.dist * 0.14f, gy, min(230f, H * 0.32f), shade(th.bot!!, -0.44f), Color(0x73FFE8A4))
+			"dunes" -> hillBand(st.dist * 0.12f, gy, min(130f, H * 0.18f), 0.005f, shade(th.bot!!, -0.12f), 0f)
+			"space" -> sceneryRow(st.dist * 0.12f, 240f, gy) { x, y, i ->
 				val r = 30f + hsh(i.toFloat()) * 24f
 				val pth = Path()
 				pth.arcTo(Rect(x - r, y + 8f - r, x + r, y + 8f + r), 180f, 180f, true)
 				pth.close()
 				drawPath(pth, shade(th.bot!!, -0.34f))
 			}
-			"ocean" -> hillBand(st.dist * 0.05f, gy, min(120f, H * 0.17f), 0.0038f, shade(th.bot!!, -0.3f), 1.2f)
+			"ocean" -> hillBand(st.dist * 0.1f, gy, min(120f, H * 0.17f), 0.0038f, shade(th.bot!!, -0.3f), 1.2f)
 			else -> {
-				hillBand(st.dist * 0.055f, gy, min(160f, H * 0.22f), 0.0042f, shade(th.bot!!, -0.15f), 0f)
-				hillBand(st.dist * 0.1f, gy, min(112f, H * 0.16f), 0.0072f, shade(th.bot!!, -0.27f), 2.1f)
+				hillBand(st.dist * 0.11f, gy, min(160f, H * 0.22f), 0.0042f, shade(th.bot!!, -0.15f), 0f)
+				hillBand(st.dist * 0.2f, gy, min(112f, H * 0.16f), 0.0072f, shade(th.bot!!, -0.27f), 2.1f)
 			}
 		}
 	}
@@ -287,18 +295,18 @@ class Renderer(val e: Engine, val S: Store) {
 	private fun DrawScope.drawMid() {
 		val th = e.activeWorld(); val b = e.bioKey(); val gy = H - e.gh() + 6f
 		when (b) {
-			"stadium" -> hoardings(st.dist * 0.34f, gy, th)
-			"forest" -> sceneryRow(st.dist * 0.2f, 124f, gy) { x, y, i -> tree(x, y, i, shade(th.ground!!, 0.2f), shade(th.ground, -0.08f), 1f) }
-			"hills" -> sceneryRow(st.dist * 0.2f, 178f, gy) { x, y, i -> tree(x, y, i, shade(th.bot!!, -0.44f), shade(th.ground!!, -0.12f), 0.92f) }
-			"city" -> skyline(st.dist * 0.2f, gy, min(150f, H * 0.21f), shade(th.bot!!, -0.62f), Color(0xB8FFDC8C))
-			"dunes" -> sceneryRow(st.dist * 0.2f, 196f, gy) { x, y, i -> cactus(x, y, i, shade(th.ground!!, -0.06f)) }
-			"space" -> sceneryRow(st.dist * 0.2f, 210f, gy) { x, y, i ->
+			"stadium" -> hoardings(st.dist * 0.6f, gy, th)
+			"forest" -> sceneryRow(st.dist * 0.36f, 124f, gy) { x, y, i -> tree(x, y, i, shade(th.ground!!, 0.2f), shade(th.ground, -0.08f), 1f) }
+			"hills" -> sceneryRow(st.dist * 0.36f, 178f, gy) { x, y, i -> tree(x, y, i, shade(th.bot!!, -0.44f), shade(th.ground!!, -0.12f), 0.92f) }
+			"city" -> skyline(st.dist * 0.36f, gy, min(150f, H * 0.21f), shade(th.bot!!, -0.62f), Color(0xB8FFDC8C))
+			"dunes" -> sceneryRow(st.dist * 0.36f, 196f, gy) { x, y, i -> cactus(x, y, i, shade(th.ground!!, -0.06f)) }
+			"space" -> sceneryRow(st.dist * 0.36f, 210f, gy) { x, y, i ->
 				val h = 34f + hsh(i.toFloat()) * 46f
 				val pth = Path()
 				pth.moveTo(x - 11f, y); pth.lineTo(x, y - h); pth.lineTo(x + 11f, y); pth.close()
 				drawPath(pth, Color(0x809E74FF))
 			}
-			else -> sceneryRow(st.dist * 0.2f, 158f, gy) { x, y, i ->
+			else -> sceneryRow(st.dist * 0.36f, 158f, gy) { x, y, i ->
 				val h = 46f + hsh(i.toFloat()) * 54f
 				val pth = Path()
 				pth.moveTo(x, y)
@@ -311,10 +319,14 @@ class Renderer(val e: Engine, val S: Store) {
 	private fun DrawScope.drawNear() {
 		val th = e.activeWorld(); val b = e.bioKey()
 		val gy = H - e.gh() + max(26f, e.gh() * 0.3f)
-		val off = st.dist * 0.55f
+		val off = st.dist * 0.85f
 		val a = 0.42f
 		when (b) {
-			"stadium" -> {}
+			// Pitch-side grass tufts blurring past. This is the closest and fastest
+			// layer, so the stadium reads as moving even while the stands are far.
+			"stadium" -> sceneryRow(off, 210f, gy) { x, y, i ->
+				turf(x, y, i, shade(th.gTop ?: Color(0xFF3D9B4C), -0.34f).copy(alpha = a))
+			}
 			"dunes", "space" -> sceneryRow(off, 270f, gy) { x, y, i -> rock(x, y, i, shade(th.ground!!, -0.26f).copy(alpha = a)) }
 			"city" -> sceneryRow(off, 320f, gy) { x, y, i -> bush(x, y, i, shade(th.ground!!, -0.32f).copy(alpha = a)) }
 			"ocean" -> sceneryRow(off, 300f, gy) { x, y, i -> rock(x, y, i, shade(th.ground!!, -0.2f).copy(alpha = a)) }
@@ -422,13 +434,28 @@ class Renderer(val e: Engine, val S: Store) {
 			Offset(0f, y), Size(W, g)
 		)
 
-		// mown stripes scrolling with the run
+		// Mown stripes scrolling with the run. These carry most of the sense of
+		// speed, so they are strong enough to actually see going past.
 		val step = 82f
 		val off = wrapv(st.dist, step * 2f)
 		var x = -off
 		while (x < W + step * 2f) {
-			drawRect(Color.White.copy(alpha = 0.07f), Offset(x, y), Size(step, g))
+			drawRect(Color.White.copy(alpha = 0.15f), Offset(x, y), Size(step, g))
+			drawRect(Color.Black.copy(alpha = 0.06f), Offset(x + step, y), Size(step, g))
 			x += step * 2f
+		}
+
+		// Grass flecks: fine detail travelling at full pitch speed, which is what
+		// makes the ground read as moving under the runner's feet.
+		val fStep = 46f
+		val fOff = wrapv(st.dist, fStep)
+		val fleck = shade(deep, -0.2f).copy(alpha = 0.5f)
+		var fx = -fOff
+		while (fx < W + fStep) {
+			drawRect(fleck, Offset(fx, y + g * 0.3f), Size(15f, 4f))
+			drawRect(fleck, Offset(fx + 21f, y + g * 0.52f), Size(11f, 4f))
+			drawRect(fleck, Offset(fx + 8f, y + g * 0.74f), Size(13f, 4f))
+			fx += fStep
 		}
 
 		// touchline + top edge highlight
@@ -727,9 +754,10 @@ class Renderer(val e: Engine, val S: Store) {
 			return
 		}
 
-		// The run cycle is driven by distance travelled so the feet never skate.
-		// Nothing travels on the menu, so fall back to the frame clock there.
-		val cyc = if (st.mode == "play") st.dist / 12f else st.t / 5f
+		// The step cycle comes from the engine: paced by distance travelled, rate
+		// limited so the legs never blur, and frozen while airborne so the jump
+		// holds a single clean pose instead of flicking through the strip.
+		val cyc = e.runCyc
 		val fi = ((cyc.toInt() % def.frames) + def.frames) % def.frames
 
 		val ph = p.r * 2.55f
@@ -738,18 +766,18 @@ class Renderer(val e: Engine, val S: Store) {
 		val sq = 1f + (p.sq - 1f) * 0.5f
 		// Anchored on the feet - the player's centre sits one radius above the ground.
 		translate(p.x, p.y + p.r) {
-			// Damped lean rather than the cube's full tumble.
-			rotate(p.rot * 180f / PI.toFloat() * 0.35f, Offset.Zero) {
-				scale(2f - sq, sq, Offset.Zero) {
-					drawImage(
-						image = sheet,
-						srcOffset = IntOffset(fi * def.fw, 0),
-						srcSize = IntSize(def.fw, def.fh),
-						dstOffset = IntOffset(Math.round(-pwd / 2f), Math.round(-ph)),
-						dstSize = IntSize(Math.round(pwd), Math.round(ph)),
-						filterQuality = FilterQuality.Medium
-					)
-				}
+			// No tilt at all: the runner stays upright, so a jump is a straight
+			// vertical hop and a straight landing. The only deformation left is the
+			// take-off stretch and the landing knee bend.
+			scale(2f - sq, sq, Offset.Zero) {
+				drawImage(
+					image = sheet,
+					srcOffset = IntOffset(fi * def.fw, 0),
+					srcSize = IntSize(def.fw, def.fh),
+					dstOffset = IntOffset(Math.round(-pwd / 2f), Math.round(-ph)),
+					dstSize = IntSize(Math.round(pwd), Math.round(ph)),
+					filterQuality = FilterQuality.Medium
+				)
 			}
 		}
 	}

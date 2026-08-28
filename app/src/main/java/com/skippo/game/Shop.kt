@@ -199,10 +199,14 @@ private fun ShopItem(S: Store, cat: String, id: String, it: Item, L: String, toa
 			verticalArrangement = Arrangement.spacedBy(9.dp)
 		) {
 			ItemPreview(cat, it)
+			// Always reserve two lines. "نار" wraps to one line and "ملعب الأحمر
+			// الإنجليزي" wraps to two, so without minLines the short cards come out
+			// ~20dp shorter and the grid row looks stepped.
 			Text(
 				it.name(L),
 				color = C.ink, fontWeight = FontWeight.Black, fontSize = 15.sp,
-				textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
+				textAlign = TextAlign.Center, minLines = 2, maxLines = 2,
+				overflow = TextOverflow.Ellipsis
 			)
 			when {
 				equipped -> TagPill(Lang.t("equipped", L), C.green, C.white, IC.check)
@@ -446,10 +450,13 @@ private fun PlayerItem(S: Store, def: PlayerDef, L: String, toast: (String) -> U
 			verticalArrangement = Arrangement.spacedBy(9.dp)
 		) {
 			PlayerPreview(def)
+			// Two lines always: "ميدو" is one line, "زلاتان إبراهيموفيتش" is two, and
+			// a lazy grid tops-aligns its row, so mixed heights read as crooked cards.
 			Text(
 				def.name(L),
 				color = C.ink, fontWeight = FontWeight.Black, fontSize = 15.sp,
-				textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
+				textAlign = TextAlign.Center, minLines = 2, maxLines = 2,
+				overflow = TextOverflow.Ellipsis
 			)
 			when {
 				equipped -> TagPill(Lang.t("equipped", L), C.green, C.white, IC.check)
